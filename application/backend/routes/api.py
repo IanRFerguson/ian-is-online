@@ -116,7 +116,7 @@ def send_email() -> Tuple[Response, int]:
     message = html.escape(resp.get("message") or "")
 
     params = {
-        "from": "Contact Form <hello@ianferguson.dev>",  # Use your authenticated domain
+        "from": "Contact Form <no-reply@ianferguson.dev>",  # Use your authenticated domain
         "to": [os.environ.get("CONTACT_EMAIL")],
         "subject": f"New Message from {name}",
         "html": f"<p><strong>From:</strong> {name} ({email})</p><p>{message}</p>",

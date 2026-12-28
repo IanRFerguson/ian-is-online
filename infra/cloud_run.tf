@@ -45,7 +45,7 @@ resource "google_cloud_run_v2_service" "cloud_run_service" {
         name = "TURNSTILE_SECRET_KEY"
         value_source {
           secret_key_ref {
-            secret  = "cloudflare-turnstile-secret-key "
+            secret  = "cloudflare-turnstile-secret-key"
             version = "latest"
           }
         }

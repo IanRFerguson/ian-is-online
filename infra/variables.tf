@@ -20,8 +20,3 @@ variable "contact_email" {
   type        = string
 }
 
-variable "turnstile_secret_key" {
-  description = "The secret key for Cloudflare Turnstile verification"
-  type        = string
-  sensitive   = true
-}

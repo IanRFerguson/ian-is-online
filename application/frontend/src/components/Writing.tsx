@@ -1,114 +1,127 @@
-import { useState, useEffect } from 'react';
-import {
-    Box,
-    Container,
-    Heading,
-    Text,
-    Stack,
-    Link,
-    SimpleGrid,
-    useColorModeValue,
-    HStack,
-    Fade,
-    Divider,
-    Card,
-    CardBody,
-} from "@chakra-ui/react";
-import { ExternalLinkIcon } from '@chakra-ui/icons';
+import { useEffect, useState } from "react";
+import { Box, Flex, Link, Skeleton, Stack, Text } from "@chakra-ui/react";
+import { ArrowForwardIcon } from "@chakra-ui/icons";
+import Section, { Reveal } from "./Section";
+import { profile } from "../content/profile";
 
-const ArticleCard = ({ article, color }) => {
-    return (
-        <Card>
-            <Stack>
-                <CardBody align="left" h={[null, "40vh"]}>
-                    <Heading size="sm">{article.title}</Heading>
+interface Article {
+  title: string;
+  link: string;
+  date: string;
+}
 
-                    <Text fontSize="sm" py={2} color="gray.500">
-                        {article.date}
-                    </Text>
+const ArticleRow = ({ article }: { article: Article }) => (
+  <Link
+    href={article.link}
+    isExternal
+    display="block"
+    color="inherit"
+    _hover={{ color: "inherit" }}
+    data-group
+    borderBottom="1px solid"
+    borderColor="ink.800"
+  >
+    <Flex
+      py={5}
+      gap={{ base: 1, md: 8 }}
+      direction={{ base: "column", md: "row" }}
+      align={{ base: "flex-start", md: "baseline" }}
+    >
+      <Text
+        fontFamily="mono"
+        fontSize="xs"
+        color="ink.500"
+        w={{ md: "150px" }}
+        flexShrink={0}
+        letterSpacing="0.02em"
+      >
+        {article.date}
+      </Text>
+      <Text
+        flex={1}
+        color="ink.50"
+        fontWeight={500}
+        transition="color 0.15s"
+        _groupHover={{ color: "brand.300" }}
+      >
+        {article.title}
+      </Text>
+      <ArrowForwardIcon
+        display={{ base: "none", md: "block" }}
+        color="ink.500"
+        transform="rotate(-45deg)"
+        transition="transform 0.15s, color 0.15s"
+        _groupHover={{ color: "brand.300", transform: "rotate(-45deg) translateX(3px)" }}
+      />
+    </Flex>
+  </Link>
+);
 
-                    <Link
-                        href={article.link}
-                        color={`${color}.400`}
-                        isExternal
-                    >
-                        Read on Medium <ExternalLinkIcon mx="2px" />
-                    </Link>
-                </CardBody>
-            </Stack>
-        </Card>
-    );
-};
+export default function Writing() {
+  const [articles, setArticles] = useState<Article[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-const MediumFeed = ({ color }) => {
-    const [articles, setArticles] = useState([]);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState(null);
+  useEffect(() => {
+    const fetchArticles = async () => {
+      try {
+        const response = await fetch("/api/medium");
+        const data = await response.json();
+        if (response.ok) {
+          setArticles(data.articles || []);
+        } else {
+          setError(data.error || "Failed to fetch articles");
+        }
+      } catch (err) {
+        setError("Failed to fetch articles");
+        console.error("Error fetching Medium articles:", err);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchArticles();
+  }, []);
 
-    useEffect(() => {
-        const fetchArticles = async () => {
-            try {
-                const response = await fetch('/api/medium');
-                const data = await response.json();
+  return (
+    <Section id="writing" index="04" title="Writing">
+      <Box borderTop="1px solid" borderColor="ink.800">
+        {loading && (
+          <Stack spacing={0}>
+            {[0, 1, 2].map((i) => (
+              <Box key={i} py={5} borderBottom="1px solid" borderColor="ink.800">
+                <Skeleton h="18px" w={`${80 - i * 12}%`} startColor="ink.850" endColor="ink.800" />
+              </Box>
+            ))}
+          </Stack>
+        )}
 
-                if (response.ok) {
-                    setArticles(data.articles);
-                } else {
-                    setError(data.error || 'Failed to fetch articles');
-                }
-            } catch (err) {
-                setError('Failed to fetch articles');
-                console.error('Error fetching Medium articles:', err);
-            } finally {
-                setLoading(false);
-            }
-        };
+        {!loading && articles.length > 0 && (
+          <Reveal>
+            {articles.map((article) => (
+              <ArticleRow key={article.link || article.title} article={article} />
+            ))}
+          </Reveal>
+        )}
 
-        fetchArticles();
-    }, []);
+        {!loading && (error || articles.length === 0) && (
+          <Text py={5} color="ink.400" fontSize="sm">
+            Articles couldn't be loaded right now.
+          </Text>
+        )}
+      </Box>
 
-    return (
-        <Container maxW="3xl" id="medium" py={20}>
-            <Stack align="center" direction="row" p={4}>
-                <HStack mx={4}>
-                    <Text color={`${color}.400`} fontWeight={800}>
-                        04
-                    </Text>
-                    <Text fontWeight={800}>Writing</Text>
-                </HStack>
-                <Divider orientation="horizontal" />
-            </Stack>
-            <Stack spacing={4} as={Container} maxW={"3xl"} textAlign={"center"}>
-                {loading && (
-                    <Text textAlign="center" color="gray.500">
-                        Loading articles...
-                    </Text>
-                )}
-
-                {error && (
-                    <Text textAlign="center" color="red.500">
-                        {error}
-                    </Text>
-                )}
-
-                {!loading && !error && articles.length > 0 && (
-                    <SimpleGrid columns={[1, 1, 1]} spacing={4}>
-                        {articles.map((article, index) => (
-                            <Fade key={index} in={true}>
-                                <ArticleCard article={article} color={color} />
-                            </Fade>
-                        ))}
-                    </SimpleGrid>
-                )}
-
-                {!loading && !error && articles.length === 0 && (
-                    <Text textAlign="center" color="gray.500">
-                        No articles found
-                    </Text>
-                )}
-            </Stack>
-        </Container>
-    );
-};
-
-export default MediumFeed;
+      <Link
+        href={profile.mediumUrl}
+        isExternal
+        display="inline-flex"
+        alignItems="center"
+        gap={1.5}
+        mt={6}
+        fontSize="sm"
+        fontWeight={500}
+      >
+        All posts on Medium <ArrowForwardIcon />
+      </Link>
+    </Section>
+  );
+}

@@ -1,39 +1,77 @@
-import { useEffect, useRef, useState } from 'react';
-import swal from 'sweetalert';
+import { ChangeEvent, FormEvent, useEffect, useRef, useState } from 'react';
+import {
+    Box,
+    Button,
+    Flex,
+    FormControl,
+    FormLabel,
+    Input,
+    SimpleGrid,
+    Stack,
+    Textarea,
+    useToast,
+} from '@chakra-ui/react';
+import { ArrowForwardIcon } from '@chakra-ui/icons';
 
 // Site keys are public. In development we use Cloudflare's "always passes" test key
 // https://developers.cloudflare.com/turnstile/troubleshooting/testing/
 const TURNSTILE_SITE_KEY = process.env.NODE_ENV === 'production'
     ? 'REPLACE_WITH_TURNSTILE_SITE_KEY'
     : '1x00000000000000000000AA';
+interface TurnstileOptions {
+    sitekey: string;
+    theme?: 'light' | 'dark' | 'auto';
+    callback?: (token: string) => void;
+    'expired-callback'?: () => void;
+    'error-callback'?: () => void;
+}
+
+interface Turnstile {
+    render: (container: HTMLElement, options: TurnstileOptions) => string;
+    reset: (widgetId: string) => void;
+    remove: (widgetId: string) => void;
+}
+
+declare global {
+    interface Window {
+        turnstile?: Turnstile;
+    }
+}
+
+interface FormState {
+    name: string;
+    email: string;
+    message: string;
+    website: string; // honeypot - hidden from people, bots tend to fill it in
+}
+
+const EMPTY_FORM: FormState = { name: '', email: '', message: '', website: '' };
+
 const TURNSTILE_SCRIPT_URL = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
 
-const loadTurnstile = () => {
+const loadTurnstile = (): Promise<Turnstile> => {
     if (window.turnstile) return Promise.resolve(window.turnstile);
     return new Promise((resolve, reject) => {
-        let script = document.querySelector(`script[src="${TURNSTILE_SCRIPT_URL}"]`);
+        let script = document.querySelector<HTMLScriptElement>(`script[src="${TURNSTILE_SCRIPT_URL}"]`);
         if (!script) {
             script = document.createElement('script');
             script.src = TURNSTILE_SCRIPT_URL;
             script.async = true;
             document.head.appendChild(script);
         }
-        script.addEventListener('load', () => resolve(window.turnstile));
+        script.addEventListener('load', () =>
+            window.turnstile ? resolve(window.turnstile) : reject(new Error('Turnstile missing')));
         script.addEventListener('error', reject);
     });
 };
 
 const ContactForm = () => {
+    const toast = useToast();
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [turnstileToken, setTurnstileToken] = useState('');
-    const turnstileContainer = useRef(null);
-    const turnstileWidgetId = useRef(null);
-    const [formData, setFormData] = useState({
-        name: '',
-        email: '',
-        message: '',
-        website: '' // honeypot - hidden from people, bots tend to fill it in
-    });
+    const turnstileContainer = useRef<HTMLDivElement>(null);
+    const turnstileWidgetId = useRef<string | null>(null);
+    const [formData, setFormData] = useState<FormState>(EMPTY_FORM);
 
     useEffect(() => {
         let cancelled = false;
@@ -43,6 +81,7 @@ const ContactForm = () => {
                 turnstileWidgetId.current = turnstile.render(turnstileContainer.current, {
                     sitekey: TURNSTILE_SITE_KEY,
                     callback: setTurnstileToken,
+                    theme: 'dark',
                     'expired-callback': () => setTurnstileToken(''),
                     'error-callback': () => setTurnstileToken(''),
                 });
@@ -65,18 +104,32 @@ const ContactForm = () => {
         }
     };
 
-    const handleChange = (e) => {
+    const handleChange = (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
         setFormData({
             ...formData,
             [e.target.name]: e.target.value
         });
     };
 
-    const sendEmail = async (e) => {
+    const notifyError = () => toast({
+        status: 'error',
+        title: 'Something went wrong',
+        description: 'Your message was not sent. Please try again in a moment.',
+        position: 'top',
+        isClosable: true,
+    });
+
+    const sendEmail = async (e: FormEvent<HTMLFormElement>) => {
         e.preventDefault();
 
         if (!turnstileToken) {
-            swal("Please complete the verification check before sending");
+            toast({
+                status: 'warning',
+                title: 'Almost there',
+                description: 'Please complete the verification check before sending.',
+                position: 'top',
+                isClosable: true,
+            });
             return;
         }
 
@@ -94,15 +147,22 @@ const ContactForm = () => {
             const data = await response.json();
 
             if (response.ok) {
-                swal("Thanks for reaching out! I'll get back to you soon 🫡");
-                setFormData({ name: '', email: '', message: '', website: '' });
+                toast({
+                    status: 'success',
+                    title: 'Message sent',
+                    description: "Thanks for reaching out! I'll get back to you soon.",
+                    position: 'top',
+                    duration: 6000,
+                    isClosable: true,
+                });
+                setFormData(EMPTY_FORM);
             } else {
                 console.error('Error:', data);
-                swal("Sorry, something went wrong");
+                notifyError();
             }
         } catch (error) {
             console.error('Error:', error);
-            swal("Sorry, something went wrong");
+            notifyError();
         } finally {
             setIsSubmitting(false);
             // Tokens are single-use, so get a fresh one for any further submissions
@@ -110,55 +170,72 @@ const ContactForm = () => {
         }
     };
     return (
-        <form onSubmit={sendEmail} className='contactMeForm'>
-            <div className='contactMeComponent'>
-                <input
-                    type="text"
-                    name="name"
-                    value={formData.name}
-                    onChange={handleChange}
-                    className='contactMeInputField'
-                    placeholder='Name'
-                    required
-                />
-            </div>
-            <div className='contactMeComponent'>
-                <input
-                    type="email"
-                    name="email"
-                    value={formData.email}
-                    onChange={handleChange}
-                    className='contactMeInputField'
-                    placeholder='Email Address'
-                    required
-                />
-            </div>
-            <div className='contactMeComponent'>
-                <textarea
-                    name="message"
-                    value={formData.message}
-                    onChange={handleChange}
-                    className='contactMeTextField'
-                    placeholder='Message'
-                    required
-                />
-            </div>
-            <div className='contactMeHoneypot' aria-hidden='true'>
-                <input
-                    type="text"
-                    name="website"
-                    value={formData.website}
-                    onChange={handleChange}
-                    tabIndex={-1}
-                    autoComplete='off'
-                />
-            </div>
-            <div className='contactMeComponent'>
-                <div ref={turnstileContainer} />
-            </div>
-            <div className='contactMeComponent'>
-                <input type="submit" value="Send" disabled={isSubmitting || !turnstileToken} className='writeToIan' />
-            </div>
+        <form onSubmit={sendEmail}>
+            <Stack spacing={5}>
+                <SimpleGrid columns={{ base: 1, sm: 2 }} spacing={5}>
+                    <FormControl isRequired>
+                        <FormLabel requiredIndicator={null}>Name</FormLabel>
+                        <Input
+                            name="name"
+                            value={formData.name}
+                            onChange={handleChange}
+                            placeholder="Jane Doe"
+                            autoComplete="name"
+                        />
+                    </FormControl>
+                    <FormControl isRequired>
+                        <FormLabel requiredIndicator={null}>Email</FormLabel>
+                        <Input
+                            type="email"
+                            name="email"
+                            value={formData.email}
+                            onChange={handleChange}
+                            placeholder="jane@example.com"
+                            autoComplete="email"
+                        />
+                    </FormControl>
+                </SimpleGrid>
+                <FormControl isRequired>
+                    <FormLabel requiredIndicator={null}>Message</FormLabel>
+                    <Textarea
+                        name="message"
+                        value={formData.message}
+                        onChange={handleChange}
+                        placeholder="What's on your mind?"
+                        rows={6}
+                        resize="vertical"
+                    />
+                </FormControl>
+                <div className='contactMeHoneypot' aria-hidden='true'>
+                    <input
+                        type="text"
+                        name="website"
+                        value={formData.website}
+                        onChange={handleChange}
+                        tabIndex={-1}
+                        autoComplete='off'
+                    />
+                </div>
+                <Flex
+                    direction={{ base: 'column', sm: 'row' }}
+                    align={{ base: 'stretch', sm: 'center' }}
+                    justify="space-between"
+                    gap={4}
+                >
+                    <Box ref={turnstileContainer} minH="65px" />
+                    <Button
+                        type="submit"
+                        variant="primary"
+                        isLoading={isSubmitting}
+                        loadingText="Sending"
+                        isDisabled={!turnstileToken}
+                        rightIcon={<ArrowForwardIcon />}
+                        flexShrink={0}
+                    >
+                        Send message
+                    </Button>
+                </Flex>
+            </Stack>
         </form>
     );
 };

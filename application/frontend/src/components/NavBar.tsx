@@ -1,159 +1,163 @@
 import {
-  Flex,
+  Box,
   Button,
+  Container,
   Drawer,
   DrawerBody,
-  DrawerOverlay,
+  DrawerCloseButton,
   DrawerContent,
-  useColorModeValue,
-  Stack,
-  useColorMode,
-  IconButton,
-  useMediaQuery,
-  useDisclosure,
+  DrawerOverlay,
+  Flex,
   HStack,
+  IconButton,
   Link,
+  Stack,
+  Text,
+  useDisclosure,
 } from "@chakra-ui/react";
-import { MoonIcon, SunIcon, HamburgerIcon } from "@chakra-ui/icons";
-import { useState } from "react";
-import ProfileArray from "./ProfileArray";
-const TbIcons = require("react-icons/tb");
+import { HamburgerIcon } from "@chakra-ui/icons";
+import { useEffect, useState } from "react";
+import { PAGE_MAX_W, PAGE_PX } from "./Section";
+import { profile } from "../content/profile";
 
-export default function Nav({ color }) {
-  const profile = ProfileArray();
-  const colors = {
-    "blue": "#3182CE",
-    "cyan": "#00B5D8",
-    "gray": "#718096",
-    "green": "#38A169",
-    "orange": "#DD6B20",
-    "pink": "#D53F8C",
-    "purple": "#805AD5",
-    "red": "#E53E3E",
-    "teal": "#319795",
-    "yellow": "#D69E2E"
-  };
-  const [scroll, setScroll] = useState(false);
-  const { colorMode, toggleColorMode } = useColorMode();
+export const NAV_ITEMS = [
+  { id: "about", label: "About" },
+  { id: "experience", label: "Experience" },
+  { id: "projects", label: "Projects" },
+  { id: "writing", label: "Writing" },
+  { id: "contact", label: "Contact" },
+];
+const SECTION_IDS = NAV_ITEMS.map((n) => n.id);
+
+const scrollTo = (id: string) => {
+  const el = document.getElementById(id);
+  if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+};
+
+// Tracks which section is currently in the reading area of the viewport.
+function useActiveSection(ids: string[]) {
+  const [active, setActive] = useState("");
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) setActive(entry.target.id);
+        });
+      },
+      { rootMargin: "-45% 0px -50% 0px" }
+    );
+    ids.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
+    });
+    return () => observer.disconnect();
+  }, [ids]);
+  return active;
+}
+
+export default function Nav() {
+  const [scrolled, setScrolled] = useState(false);
   const { isOpen, onOpen, onClose } = useDisclosure();
+  const active = useActiveSection(SECTION_IDS);
 
-  const [isLargerThanMD] = useMediaQuery("(min-width: 48em)");
-  const scrollToHero = () => {
-    const heroSection = document.querySelector("#hero");
-    heroSection.scrollIntoView({ behavior: "smooth" });
-  };
-  const scrollToAbout = () => {
-    const aboutSection = document.querySelector("#about");
-    aboutSection.scrollIntoView({ behavior: "smooth" });
-  };
-  const scrollToExperience = () => {
-    const experienceSection = document.querySelector("#experience");
-    experienceSection.scrollIntoView({ behavior: "smooth" });
-  };
-  const scrollToProjects = () => {
-    const projectsSection = document.querySelector("#projects");
-    projectsSection.scrollIntoView({ behavior: "smooth" });
-  };
-  const scrollToContact = () => {
-    const contactSection = document.querySelector("#contact");
-    contactSection.scrollIntoView({ behavior: "smooth" });
-  };
-  const changeScroll = () =>
-    document.body.scrollTop > 80 || document.documentElement.scrollTop > 80
-      ? setScroll(true)
-      : setScroll(false);
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 16);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
-  window.addEventListener("scroll", changeScroll);
-
-  const TbLetterComponents = [];
-
-  for (let i = 0; i < profile.logo.length; i++) {
-    const letter = profile.logo[i];
-    const component = TbIcons[`TbLetter${letter}`];
-    TbLetterComponents.push(component);
-  }
+  const go = (id: string) => {
+    onClose();
+    // Let the drawer close before scrolling so the page isn't scroll-locked.
+    setTimeout(() => scrollTo(id), isOpen ? 150 : 0);
+  };
 
   return (
-    <>
-      <Flex
-        bg={useColorModeValue("gray.100", "gray.900")}
-        px={4}
-        h={16}
-        boxShadow={scroll ? "base" : "none"}
-        zIndex="sticky"
-        position="fixed"
-        as="header"
-        alignItems={"center"}
-        justifyContent={"space-between"}
-        w="100%"
-      >
-        <Link onClick={scrollToHero}>
-          <HStack>
-            {TbLetterComponents.map((Component, index) => (
-              <Component key={index} color={colors[color]} />
+    <Box
+      as="header"
+      position="fixed"
+      top={0}
+      w="100%"
+      zIndex="sticky"
+      bg={scrolled ? "rgba(10, 11, 13, 0.78)" : "transparent"}
+      backdropFilter={scrolled ? "saturate(180%) blur(12px)" : "none"}
+      borderBottom="1px solid"
+      borderColor={scrolled ? "ink.800" : "transparent"}
+      transition="background-color 0.2s, border-color 0.2s"
+    >
+      <Container maxW={PAGE_MAX_W} px={PAGE_PX}>
+        <Flex h={16} align="center" justify="space-between">
+          <Link
+            href="#top"
+            onClick={(e) => {
+              e.preventDefault();
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }}
+            color="ink.50"
+            _hover={{ color: "ink.50" }}
+            fontWeight={600}
+            letterSpacing="-0.01em"
+          >
+            <HStack spacing={2.5}>
+              <Box w={2} h={2} borderRadius="full" bg="brand.400" />
+              <Text>{profile.name}</Text>
+            </HStack>
+          </Link>
+
+          <HStack as="nav" aria-label="Primary" spacing={1} display={{ base: "none", md: "flex" }}>
+            {NAV_ITEMS.map((item) => (
+              <Button
+                key={item.id}
+                as="a"
+                href={`#${item.id}`}
+                variant="ghost"
+                size="sm"
+                onClick={(e) => {
+                  e.preventDefault();
+                  go(item.id);
+                }}
+                color={active === item.id ? "ink.50" : "ink.400"}
+                bg={active === item.id ? "ink.850" : "transparent"}
+                aria-current={active === item.id ? "true" : undefined}
+              >
+                {item.label}
+              </Button>
             ))}
           </HStack>
-        </Link>
 
-        <Flex alignItems={"center"}>
-          <Stack direction={"row"} spacing={7}>
-            {isLargerThanMD ? (
-              <>
-                <Button variant="ghost" onClick={scrollToAbout}>
-                  About
-                </Button>
-                <Button variant="ghost" onClick={scrollToExperience}>
-                  Experience
-                </Button>
-                <Button variant="ghost" onClick={scrollToProjects}>
-                  Projects
-                </Button>
-                <Button variant="ghost" onClick={scrollToContact}>
-                  Contact
-                </Button>
-              </>
-            ) : (
-              <></>
-            )}
-
-            {/* Preserving legacy code */}
-            {/* <Button onClick={toggleColorMode}>
-              {colorMode === "light" ? <MoonIcon /> : <SunIcon />}
-            </Button> */}
-
-            {isLargerThanMD ? (
-              <></>
-            ) : (
-              <>
-                <Button
-                  as={IconButton}
-                  icon={<HamburgerIcon />}
-                  onClick={onOpen}
-                ></Button>
-                <Drawer placement="top" onClose={onClose} isOpen={isOpen}>
-                  <DrawerOverlay />
-                  <DrawerContent>
-                    <DrawerBody>
-                      <Button variant="ghost" onClick={scrollToAbout}>
-                        About
-                      </Button>
-                      <Button variant="ghost" onClick={scrollToExperience}>
-                        Experience
-                      </Button>
-                      <Button variant="ghost" onClick={scrollToProjects}>
-                        Projects
-                      </Button>
-                      <Button variant="ghost" onClick={scrollToContact}>
-                        Contact
-                      </Button>
-                    </DrawerBody>
-                  </DrawerContent>
-                </Drawer>
-              </>
-            )}
-          </Stack>
+          <IconButton
+            display={{ base: "inline-flex", md: "none" }}
+            aria-label="Open menu"
+            icon={<HamburgerIcon />}
+            variant="ghost"
+            onClick={onOpen}
+          />
         </Flex>
-      </Flex>
-    </>
+      </Container>
+
+      <Drawer placement="top" onClose={onClose} isOpen={isOpen}>
+        <DrawerOverlay bg="blackAlpha.700" backdropFilter="blur(4px)" />
+        <DrawerContent bg="ink.900" borderBottom="1px solid" borderColor="ink.800">
+          <DrawerCloseButton top={4} />
+          <DrawerBody pt={16} pb={6}>
+            <Stack as="nav" aria-label="Primary" spacing={1}>
+              {NAV_ITEMS.map((item) => (
+                <Button
+                  key={item.id}
+                  variant="ghost"
+                  justifyContent="flex-start"
+                  size="lg"
+                  color={active === item.id ? "ink.50" : "ink.400"}
+                  onClick={() => go(item.id)}
+                >
+                  {item.label}
+                </Button>
+              ))}
+            </Stack>
+          </DrawerBody>
+        </DrawerContent>
+      </Drawer>
+    </Box>
   );
 }

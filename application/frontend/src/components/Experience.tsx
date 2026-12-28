@@ -1,127 +1,55 @@
-import {
-  Divider,
-  Stack,
-  Text,
-  Container,
-  Box,
-  HStack,
-  Card,
-  CardHeader,
-  CardBody,
-  CardFooter,
-  Flex,
-  Badge,
-  Image,
-  List,
-  ListItem,
-  ListIcon,
-  Button,
-  ButtonGroup,
-  Center,
-} from "@chakra-ui/react";
-import { ChevronRightIcon } from "@chakra-ui/icons";
-import { Fade } from "react-reveal";
-import { useState, useEffect } from "react";
-import ExperienceArray from "./ExperienceArray";
-import TagsArray from "./TagsArray";
+import { Box, HStack, Image, Stack, Text } from "@chakra-ui/react";
+import Section, { Reveal } from "./Section";
 import ExperienceItem from "./ExperienceItem";
+import { experience } from "../content/experience";
 
-export default function Experience({ color }) {
-  const experience = ExperienceArray();
-  const options = TagsArray("ExperienceTags");
-  const [selected, setSelected] = useState("");
-
-  useEffect(() => {
-    if (options.length > 0) {
-      setSelected(options[0].value);
-    }
-  }, [options]);
-
-  const handleSelected = (value) => {
-    setSelected(value);
-  };
-
+export default function Experience() {
   return (
-    <>
-      <Container maxW={"3xl"} id="experience">
-        <Stack
-          as={Box}
-          textAlign={"center"}
-          spacing={{ base: 8, md: 14 }}
-          pb={{ base: 20, md: 36 }}
-        >
-          <Stack align="center" direction="row" px={4}>
-            <HStack mx={4}>
-              <Text color={`${color}.400`} fontWeight={800}>
-                02
-              </Text>
-              <Text fontWeight={800}>Experience</Text>
+    <Section id="experience" index="02" title="Experience">
+      <Stack spacing={{ base: 12, md: 14 }}>
+        {experience.map((company, companyIdx) => (
+          <Reveal key={company.name}>
+            <HStack spacing={4} mb={6}>
+              <Image
+                src={company.logo}
+                alt=""
+                boxSize="44px"
+                objectFit="cover"
+                borderRadius="lg"
+                border="1px solid"
+                borderColor="ink.800"
+                bg="ink.900"
+              />
+              <Box>
+                <Text color="ink.50" fontWeight={600} fontSize="lg" lineHeight={1.3}>
+                  {company.name}
+                </Text>
+                <Text color="ink.500" fontSize="sm">
+                  {company.location}
+                </Text>
+              </Box>
             </HStack>
-            <Divider orientation="horizontal" />
-          </Stack>
 
-          {/* Preserving legacy code */}
-          {/* <Center px={4}>
-            <ButtonGroup variant="outline">
-              {options.map((option) => (
-                <Button
-                  colorScheme={selected === option.value ? `${color}` : "gray"}
-                  onClick={() => handleSelected(option.value)}
-                >
-                  {option.value}
-                </Button>
-              ))}
-            </ButtonGroup>
-          </Center> */}
-
-          <Stack px={4} spacing={4}>
-            {experience
-              .map((exp) => (
-                <Fade bottom>
-                  <Card key={exp.company} size="sm">
-                    <CardHeader>
-                      <Flex justifyContent="space-between">
-                        <HStack>
-                          <Image src={exp.image} h={50} />
-                          <Box px={2} align="left">
-                            <Text fontWeight={600}>{exp.company}</Text>
-                            <Text>{exp.location}</Text>
-                          </Box>
-                        </HStack>
-                        {/* <Text px={2} fontWeight={300}>
-                          {exp.duration}
-                        </Text> */}
-                      </Flex>
-                    </CardHeader>
-                    <CardBody>
-                      <Flex>
-                        <List align="left" spacing={5}>
-                          {exp.positions.map((item, index) => (
-                            <ListItem key={index}>
-                              <ExperienceItem item={item} />
-                            </ListItem>
-                          ))}
-                        </List>
-                      </Flex>
-                    </CardBody>
-                    {/* <CardFooter>
-                      <HStack spacing={2}>
-                        {exp.badges.map((badge) => (
-                          <Badge
-                            key={badge.name}
-                            colorScheme={badge.colorScheme}
-                          >
-                            {badge.name}
-                          </Badge>
-                        ))}
-                      </HStack>
-                    </CardFooter> */}
-                  </Card>
-                </Fade>
-              ))}
-          </Stack>
-        </Stack>
-      </Container>
-    </>
+            {/* Vertical rail connecting each role at this company */}
+            <Box position="relative" pl={{ base: 6, md: 7 }} ml="21px">
+              <Box position="absolute" left={0} top={2} bottom={2} w="1px" bg="ink.800" />
+              <Stack spacing={8}>
+                {company.roles.map((role, idx) => {
+                  const isCurrent = companyIdx === 0 && idx === 0 && !role.end;
+                  return (
+                    <ExperienceItem
+                      key={`${role.title}-${role.start}`}
+                      role={role}
+                      isCurrent={isCurrent}
+                      defaultOpen={companyIdx === 0 && idx === 0}
+                    />
+                  );
+                })}
+              </Stack>
+            </Box>
+          </Reveal>
+        ))}
+      </Stack>
+    </Section>
   );
 }

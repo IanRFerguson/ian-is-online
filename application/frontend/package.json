@@ -11,23 +11,11 @@
     "@testing-library/jest-dom": "^5.16.5",
     "@testing-library/react": "^13.4.0",
     "@testing-library/user-event": "^13.5.0",
-    "bootstrap": "^5.2.3",
-    "@emailjs/browser": "^4.3.3",
-    "emailjs": "^4.0.3",
     "framer-motion": "^10.0.0",
-    "fs": "^0.0.1-security",
-    "markdown-it": "^13.0.1",
     "react": "^18.2.0",
-    "react-bootstrap": "^2.7.2",
     "react-dom": "^18.2.0",
     "react-icons": "^4.7.1",
-    "react-intersection-observer": "^9.4.3",
-    "react-markdown": "^8.0.6",
-    "react-reveal": "^1.2.2",
-    "react-scripts": "5.0.1",
-    "remarkable": "^2.0.1",
-    "sweetalert": "^2.1.2",
-    "web-vitals": "^2.1.4"
+    "react-scripts": "5.0.1"
   },
   "scripts": {
     "start": "react-scripts start",
@@ -52,5 +40,23 @@
       "last 1 firefox version",
       "last 1 safari version"
     ]
+  },
+  "devDependencies": {
+    "@types/jest": "^29.5.14",
+    "@types/node": "^20.19.43",
+    "@types/react": "^18.3.33",
+    "@types/react-dom": "^18.3.7",
+    "typescript": "^5.4.5"
+  },
+  "overrides": {
+    "typescript": "$typescript"
+  },
+  "jest": {
+    "moduleNameMapper": {
+      "^@chakra-ui/([a-z-]+)/([^/]+)$": [
+        "<rootDir>/node_modules/@chakra-ui/$1/dist/cjs/$2.cjs",
+        "<rootDir>/node_modules/@chakra-ui/$1/dist/cjs/$2/index.cjs"
+      ]
+    }
   }
 }

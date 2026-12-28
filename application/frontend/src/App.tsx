@@ -1,33 +1,27 @@
-import React from 'react';
-import './App.css';
-import Nav from './components/NavBar';
-import Header from './components/Hero';
-import About from './components/About';
-import Experience from './components/Experience';
-import Projects from './components/Projects';
-import MediumFeed from './components/MediumFeed';
-import Contact from './components/Contact';
-import Footer from './components/Footer';
+import "./App.css";
+import Nav from "./components/NavBar";
+import Hero from "./components/Hero";
+import About from "./components/About";
+import Experience from "./components/Experience";
+import Projects from "./components/Projects";
+import Writing from "./components/Writing";
+import Contact from "./components/Contact";
+import Footer from "./components/Footer";
 
-function App() {
-  // Available Colours:
-  // blue, cyan, gray, green, orange, pink, purple, red, teal, yellow
-
-  // edit this variable to change the color theme
-  const color = "blue";
-
+// Site copy lives in ./content; colors, fonts, and component styles in ./theme.ts.
+export default function App() {
   return (
     <>
-      <Nav color={color} />
-      <Header color={color} />
-      <About color={color} />
-      <Experience color={color} />
-      <Projects color={color} />
-      <MediumFeed color={color} />
-      <Contact color={color} />
+      <Nav />
+      <main>
+        <Hero />
+        <About />
+        <Experience />
+        <Projects />
+        <Writing />
+        <Contact />
+      </main>
       <Footer />
     </>
   );
 }
-
-export default App;

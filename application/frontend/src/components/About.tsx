@@ -1,50 +1,25 @@
-import {
-  Divider,
-  Stack,
-  Text,
-  Container,
-  Box,
-  HStack,
-} from "@chakra-ui/react";
-import { Fade } from "react-reveal";
-import ProfileArray from "./ProfileArray";
+import { Stack, Text } from "@chakra-ui/react";
+import Section, { Reveal } from "./Section";
+import { profile } from "../content/profile";
 
-export default function About({ color }) {
-  const profile = ProfileArray();
+export default function About() {
   return (
-    <>
-      <Container maxW={"3xl"} id="about">
-        <Stack
-          as={Box}
-          textAlign={"center"}
-          spacing={{ base: 8, md: 14 }}
-          pb={{ base: 20, md: 36 }}
-        >
-          <Fade bottom>
-            <Stack align="center" direction="row" px={4}>
-              <HStack mx={4}>
-                <Text color={`${color}.400`} fontWeight={800}>
-                  01
-                </Text>
-                <Text fontWeight={800}>About</Text>
-              </HStack>
-              <Divider orientation="horizontal" />
-            </Stack>
-          </Fade>
-          <Fade bottom>
-            <Stack spacing={4} px={4}>
-              {(Array.isArray(profile.about) ? profile.about : [profile.about]).map(
-                (paragraph, idx) => (
-                  <Text key={idx} color={"white.600"} fontSize={"xl"}>
-                    {paragraph}
-                  </Text>
-                )
-              )}
-            </Stack>
-          </Fade>
+    <Section id="about" index="01" title="About">
+      <Reveal>
+        <Stack spacing={5} maxW="2xl">
+          {profile.about.map((paragraph, idx) => (
+            <Text
+              key={idx}
+              fontSize={{ base: "lg", md: "xl" }}
+              color={idx === 0 ? "ink.50" : "ink.200"}
+              letterSpacing="-0.01em"
+              lineHeight={1.6}
+            >
+              {paragraph}
+            </Text>
+          ))}
         </Stack>
-      </Container>
-    </>
+      </Reveal>
+    </Section>
   );
 }
-

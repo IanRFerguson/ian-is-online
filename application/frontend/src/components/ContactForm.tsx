@@ -15,9 +15,7 @@ import { ArrowForwardIcon } from '@chakra-ui/icons';
 
 // Site keys are public. In development we use Cloudflare's "always passes" test key
 // https://developers.cloudflare.com/turnstile/troubleshooting/testing/
-const TURNSTILE_SITE_KEY = process.env.NODE_ENV === 'production'
-    ? 'REPLACE_WITH_TURNSTILE_SITE_KEY'
-    : '1x00000000000000000000AA';
+const TURNSTILE_SITE_KEY = '0x4AAAAAAHE-bdpr31lcQBN8';
 interface TurnstileOptions {
     sitekey: string;
     theme?: 'light' | 'dark' | 'auto';

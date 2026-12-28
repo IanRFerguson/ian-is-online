@@ -2,6 +2,7 @@ import { Box, Button, Container, Flex, Heading, HStack, Stack, Text } from "@cha
 import { ArrowForwardIcon } from "@chakra-ui/icons";
 import { PAGE_MAX_W, PAGE_PX, Reveal } from "./Section";
 import SocialLinks from "./SocialLinks";
+import { heroBackdrop } from "./Backdrop";
 import { profile } from "../content/profile";
 import { experience } from "../content/experience";
 
@@ -11,18 +12,7 @@ export default function Hero() {
 
   return (
     <Box as="section" id="top" position="relative" overflow="hidden">
-      {/* Faint engineering-grid backdrop, faded out toward the edges */}
-      <Box
-        aria-hidden
-        position="absolute"
-        inset={0}
-        bgImage="linear-gradient(to right, rgba(255,255,255,0.035) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.035) 1px, transparent 1px)"
-        bgSize="56px 56px"
-        sx={{
-          maskImage: "radial-gradient(ellipse 70% 60% at 30% 40%, black 30%, transparent 75%)",
-          WebkitMaskImage: "radial-gradient(ellipse 70% 60% at 30% 40%, black 30%, transparent 75%)",
-        }}
-      />
+      <Box aria-hidden position="absolute" inset={0} sx={heroBackdrop} />
 
       <Container maxW={PAGE_MAX_W} px={PAGE_PX} position="relative">
         <Stack spacing={{ base: 7, md: 8 }} pt={{ base: 32, md: 44 }} pb={{ base: 20, md: 28 }} maxW="3xl">

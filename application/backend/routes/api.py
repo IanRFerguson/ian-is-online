@@ -79,6 +79,7 @@ def verify_turnstile(token: str, remote_ip: str) -> bool:
         application_logger.warning(
             f"Turnstile verification failed: {result.get('error-codes')}"
         )
+        application_logger.debug(result)
         return False
 
     return True

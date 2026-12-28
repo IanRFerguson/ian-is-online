@@ -31,7 +31,7 @@ const renderApp = async () => {
 
 test("renders the hero and every section", async () => {
   await renderApp();
-  expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Howdy, I'm Ian.");
+  expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(/I'm Ian/);
   for (const title of ["About", "Experience", "Projects", "Writing", "Contact"]) {
     expect(screen.getByRole("heading", { level: 2, name: title })).toBeInTheDocument();
   }

@@ -21,13 +21,12 @@ import {
 import { ExternalLinkIcon } from "@chakra-ui/icons";
 import { useState } from "react";
 import Section, { Reveal } from "./Section";
+import { frameBackdrop } from "./Backdrop";
 import { featuredProjects, otherProjects } from "../content/projects";
 import type { FeaturedProject, Project } from "../content/types";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
-const GRID_BG =
-  "linear-gradient(to right, rgba(255,255,255,0.03) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.03) 1px, transparent 1px)";
 
 interface FeaturedProps {
   project: FeaturedProject;
@@ -49,9 +48,7 @@ function Featured({ project, index, total, onExpand }: FeaturedProps) {
         w="100%"
         cursor="zoom-in"
         data-group
-        bg="ink.900"
-        bgImage={GRID_BG}
-        bgSize="40px 40px"
+        sx={frameBackdrop}
         border="1px solid"
         borderColor="ink.800"
         borderRadius="2xl"

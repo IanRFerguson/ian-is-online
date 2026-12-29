@@ -36,26 +36,6 @@ def init_cache(cache_instance):
     cache = cache_instance
 
 
-@api_bp.route("/fetch_key", methods=["GET"])
-def fetch_key() -> Tuple[Response, int]:
-    """
-    Fetches the RESEND_API_KEY from environment variables and returns it as JSON.
-    If the key is not set, returns an error message.
-
-    Returns:
-        Tuple[Response, int]: A tuple containing the JSON response and the HTTP status code.
-    """
-
-    application_logger.debug("Fetching RESEND_API_KEY from environment variables...")
-    api_key = os.environ.get("RESEND_API_KEY")
-
-    if not api_key:
-        application_logger.error("RESEND_API_KEY not set in environment variables.")
-        return jsonify({"error": "RESEND_API_KEY not set"}), 500
-
-    return jsonify({"api": api_key}), 200
-
-
 def verify_turnstile(token: str, remote_ip: str, expected_action: str) -> bool:
     """
     Verifies a Cloudflare Turnstile token server-side.

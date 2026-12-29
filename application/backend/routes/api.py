@@ -13,6 +13,17 @@ from utilities import application_logger
 
 TURNSTILE_VERIFY_URL = "https://challenges.cloudflare.com/turnstile/v0/siteverify"
 
+# Must match the `action` the contact form passes when it renders the widget
+TURNSTILE_CONTACT_ACTION = "contact"
+
+# Frontend hostnames allowed to issue tokens (comma-separated). Defaults to production
+# only; docker-compose overrides this for local development
+TURNSTILE_HOSTNAMES = {
+    hostname.strip()
+    for hostname in os.environ.get("TURNSTILE_HOSTNAMES", "ianferguson.dev").split(",")
+    if hostname.strip()
+}
+
 api_bp = Blueprint("api", __name__, url_prefix="/api")
 
 # Cache will be initialized by main.py
@@ -45,12 +56,13 @@ def fetch_key() -> Tuple[Response, int]:
     return jsonify({"api": api_key}), 200
 
 
-def verify_turnstile(token: str, remote_ip: str) -> bool:
+def verify_turnstile(token: str, remote_ip: str, expected_action: str) -> bool:
     """
     Verifies a Cloudflare Turnstile token server-side.
 
     Returns:
-        bool: True if Cloudflare confirms the token is valid, False otherwise.
+        bool: True if Cloudflare confirms the token is valid and it was issued for the
+        expected action on an approved hostname, False otherwise.
     """
 
     secret_key = os.environ.get("TURNSTILE_SECRET_KEY")
@@ -59,7 +71,7 @@ def verify_turnstile(token: str, remote_ip: str) -> bool:
         application_logger.error("TURNSTILE_SECRET_KEY not set in environment variables.")
         return False
 
-    if not token:
+    if not isinstance(token, str) or not 0 < len(token) <= 2048:
         return False
 
     try:
@@ -80,6 +92,16 @@ def verify_turnstile(token: str, remote_ip: str) -> bool:
             f"Turnstile verification failed: {result.get('error-codes')}"
         )
         application_logger.debug(result)
+        return False
+
+    if (
+        result.get("action") != expected_action
+        or result.get("hostname") not in TURNSTILE_HOSTNAMES
+    ):
+        application_logger.warning(
+            f"Turnstile token mismatch: action={result.get('action')!r} "
+            f"hostname={result.get('hostname')!r}"
+        )
         return False
 
     return True
@@ -107,7 +129,11 @@ def send_email() -> Tuple[Response, int]:
 
     # Cloud Run sits behind a proxy, so the client IP is the first X-Forwarded-For entry
     remote_ip = request.headers.get("X-Forwarded-For", request.remote_addr or "")
-    if not verify_turnstile(resp.get("turnstileToken"), remote_ip.split(",")[0].strip()):
+    if not verify_turnstile(
+        resp.get("turnstileToken"),
+        remote_ip.split(",")[0].strip(),
+        TURNSTILE_CONTACT_ACTION,
+    ):
         return jsonify({"error": "Verification failed"}), 400
 
     # Extract necessary fields, escaping them so submissions can't inject HTML

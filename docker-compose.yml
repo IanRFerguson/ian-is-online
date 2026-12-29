@@ -8,6 +8,7 @@ services:
     environment:
       - STAGE=dev
       - DEBUG=true
+      - TURNSTILE_HOSTNAMES=localhost,127.0.0.1
     ports:
       - 5000:5000
   backend:
@@ -19,6 +20,7 @@ services:
     environment:
       - STAGE=dev
       - DEBUG=true
+      - TURNSTILE_HOSTNAMES=localhost,127.0.0.1
     ports:
       - 5000:5000
     volumes:

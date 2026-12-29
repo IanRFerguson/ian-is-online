@@ -18,6 +18,7 @@ import { ArrowForwardIcon } from '@chakra-ui/icons';
 const TURNSTILE_SITE_KEY = '0x4AAAAAAHE-bdpr31lcQBN8';
 interface TurnstileOptions {
     sitekey: string;
+    action?: string;
     theme?: 'light' | 'dark' | 'auto';
     callback?: (token: string) => void;
     'expired-callback'?: () => void;
@@ -78,6 +79,7 @@ const ContactForm = () => {
                 if (cancelled || !turnstileContainer.current) return;
                 turnstileWidgetId.current = turnstile.render(turnstileContainer.current, {
                     sitekey: TURNSTILE_SITE_KEY,
+                    action: 'contact', // checked by the backend in /api/send
                     callback: setTurnstileToken,
                     theme: 'dark',
                     'expired-callback': () => setTurnstileToken(''),

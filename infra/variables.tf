@@ -19,3 +19,4 @@ variable "contact_email" {
   description = "The contact email address for the application"
   type        = string
 }
+

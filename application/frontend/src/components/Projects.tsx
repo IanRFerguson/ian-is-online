@@ -117,9 +117,13 @@ function Featured({ project, index, total, onExpand }: FeaturedProps) {
           </Wrap>
         </Stack>
         <Stack spacing={5}>
-          <Text color="ink.200" fontSize={{ base: "md", md: "lg" }} lineHeight={1.65}>
-            {project.description}
-          </Text>
+          <Stack spacing={4}>
+            {project.description.map((paragraph, idx) => (
+              <Text key={idx} color="ink.200" fontSize={{ base: "md", md: "lg" }} lineHeight={1.65}>
+                {paragraph}
+              </Text>
+            ))}
+          </Stack>
           <HStack spacing={3} flexWrap="wrap">
             {project.links.map((link) => (
               <Button
@@ -228,9 +232,9 @@ export default function Projects() {
       }
     >
       <Text fontSize={{ base: "lg", md: "xl" }} color="ink.200" maxW="2xl" letterSpacing="-0.01em">
-        A few things I've built recently, mostly data pipelines and the tools around them.{" "}
+        One thing about me? I love a little project.{" "}
         <Text as="span" color="ink.500">
-          Click any screenshot to see it full size.
+          Click on any screenshot to see it full size.
         </Text>
       </Text>
 

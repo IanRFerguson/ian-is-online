@@ -65,7 +65,7 @@ export default function Hero() {
               lineHeight={1.05}
               letterSpacing="-0.035em"
             >
-              Howdy! I'm Ian.
+              Howdy, I'm Ian!
               <Text as="span" display="block" color="ink.400">
                 {profile.tagline}
               </Text>

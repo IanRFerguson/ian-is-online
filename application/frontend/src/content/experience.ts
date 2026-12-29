@@ -2,6 +2,7 @@ import type { Company } from "./types";
 import tmcLogo from "../assets/experience/tmc-2.jpg";
 import movementLabsLogo from "../assets/experience/ml-2.jpeg";
 import stanfordLogo from "../assets/experience/stanford.png";
+import noggin from "../assets/experience/noggin.png";
 
 export const experience: Company[] = [
   {
@@ -36,6 +37,24 @@ export const experience: Company[] = [
           "Spearheaded enterprise warehouse migration from Redshift to BigQuery, refactoring thousands of lines of legacy ETL code into modular, highly reusable pipeline operators.",
           "Drove organizational adoption of modern data stack tools, introducing dbt for scalable data modeling and Docker for standardized, containerized developer environments.",
           "Contributed core integrations to Parsons, an open-source Python library powering critical data infrastructure across the progressive movement.",
+        ],
+      },
+    ],
+  },
+  {
+    name: "Freelance",
+    location: "Brooklyn, New York",
+    logo: noggin,
+    roles: [
+      {
+        title: "Full-Stack Engineering Consultant",
+        start: "September 2024",
+        end: "Present",
+        highlights: [
+          "Delivered end-to-end full-stack apps and cloud data architecture for independent clients—spanning Flask/React web apps, database management, GCP infrastructure and billing alerts in Terraform, and dbt analytics.",
+          "Replatformed legacy self-hosted web apps to the cloud with SSO, private registries, and zero-trust secret management.",
+          "Decoupled a monolith into standalone microservices for independent deploys, testing, monitoring, and dependency management.",
+          "Shipped a real-time identity resolution system (Splink, DuckDB, Kafka) with live feedback loops to produce a 'golden record' of historical donor records.",
         ],
       },
     ],

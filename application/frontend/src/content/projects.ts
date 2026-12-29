@@ -1,16 +1,17 @@
 import type { FeaturedProject, Project } from "./types";
 import wfpNyc from "../assets/projects/wfp-nyc.jpeg";
-import healthMetrics from "../assets/projects/health-metrics.png";
+import healthMetrics from "../assets/projects/health-metrics-02.png";
 import whiskeyMl from "../assets/projects/whiskey-ml-v2.png";
 import pulse from "../assets/projects/pulse.png";
 
 export const featuredProjects: FeaturedProject[] = [
   {
     name: "WFP 🤝 NYC",
-    description:
+    description: [
       "Using publicly available election data, I built an interactive Choropleth map to display the percentage of votes that Kamala Harris earned on the Working Families Party line in New York City. Flask serves the map, and Google Cloud Run hosts the web application in the cloud.",
+    ],
     image: wfpNyc,
-    stack: ["Python", "Flask", "Cloud Run"],
+    stack: ["Flask"],
     links: [
       { label: "See the app", href: "https://wfp-nyc-817201868807.us-central1.run.app" },
       { label: "Source code", href: "https://github.com/IanRFerguson/wfp-nyc" },
@@ -18,26 +19,31 @@ export const featuredProjects: FeaturedProject[] = [
   },
   {
     name: "Health Metrics",
-    description:
-      "In an effort to lose a few pounds and keep my exercise consistent, I built an analytics dashboard to track my running mileage, strength training, weight, and diet. Every Sunday, I read the week's data into Python and have Gemini annotate my progress and offer comparisons to earlier weeks; the resulting analysis is formatted in an email and distributed via Resend server.",
+    description: [
+      "This end-to-end project tracks and visualizes several key health metrics in an effort to keep my diet and exercise on track.",
+      "The raw health data is exported from my iPhone to a Flask webhook, which ingests it to GCS as a parquet file. Once it lands, it triggers a PubSub event to initiate a dbt pipeline. The pipeline shapes the data and hands it off to Gemini and Jev to score the quality of my daily diet and exercise volume / intensity.",
+      "Finally, the results are visualized in a React frontend, providing an interactive dashboard to monitor my health metrics over time."
+    ],
     image: healthMetrics,
-    stack: ["Python", "Gemini", "Resend"],
-    links: [{ label: "Source code", href: "https://github.com/IanRFerguson/pulse" }],
+    stack: ["Flask", "React", "dbt", "Gemini", "jev"],
+    links: [{ label: "Source code", href: "https://github.com/IanRFerguson/health-metrics" }],
   },
   {
     name: "Predicting Whiskey Ratings",
-    description:
+    description: [
       "Built off of a single Google Sheet, this project models my preferences in whiskey based on a number of dimensions (style, ABV, flavor notes, etc). The raw input is fed into BigQuery, where dbt transforms and standardizes it before passing it off to Google Dataproc to run Spark MLlib predictive models.",
+    ],
     image: whiskeyMl,
-    stack: ["BigQuery", "dbt", "Spark MLlib", "Dataproc"],
+    stack: ["dbt", "Spark MLlib"],
     links: [{ label: "Source code", href: "https://github.com/IanRFerguson/whiskey-ml" }],
   },
   {
     name: "Pulse",
-    description:
+    description: [
       "Pulse is an Engineering Manager's productivity portal. It syncs data across Github, Asana, and Freshdesk to offer a single pane of Individual Contributor capacity. Data is loaded with dlt, transformed with dbt, and served in a React/TypeScript frontend via Flask API.",
+    ],
     image: pulse,
-    stack: ["dlt", "dbt", "Flask", "React", "TypeScript"],
+    stack: ["dlt", "dbt", "Flask", "React"],
     links: [{ label: "Source code", href: "https://github.com/IanRFerguson/pulse" }],
   },
 ];

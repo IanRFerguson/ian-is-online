@@ -38,7 +38,8 @@ export interface Company {
 
 export interface FeaturedProject {
   name: string;
-  description: string;
+  /** One entry per paragraph. */
+  description: string[];
   image: string;
   /** Short labels for the stack, e.g. "dbt", "BigQuery". */
   stack: string[];
